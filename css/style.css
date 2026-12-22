@@ -1,0 +1,520 @@
+/* 色。替えるときは、ここだけ直す */
+:root{
+  --team-blue:#2C5BC0; /* チームの青。2026年12月に確定 */
+  --deep-navy:#09152F; /* 部の投稿の画像に合わせた紺 */
+  --white:#fff;
+  --black:#000;
+  --photo:#3B4458;     /* 写真を読み込むあいだの色 */
+  --sky:#2FA4E7;       /* 飾りだけに使う。投稿の斜めの線と六角形の色 */
+  --blue-dark:#1F4697; /* 青いボタンに重ねたとき */
+  --blue-tint:#DCE6FA; /* 白いボタンに重ねたとき */
+  --gray-tint:#E6E9EF;
+  --rule:#A3AAB8;      /* 白地の細い線 */
+  --rule-strong:#6B7280;
+  --rise:5.3vw;        /* 6度傾けたときの、左右の端の高さの差の半分 */
+  --side:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));
+  /* 飾り：部の投稿にある斜めのストライプ */
+  --slash:repeating-linear-gradient(-58deg,var(--sky) 0 9px,transparent 9px 18px);
+  --num:italic 700 1em/1 "Barlow Condensed",Impact,sans-serif;
+  --out:cubic-bezier(.23,1,.32,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:var(--black);color:var(--white);font:500 16px/1.8 "Noto Sans JP","Hiragino Sans",sans-serif;overflow-x:hidden}
+h1,h2,h3,h4,p,ol,dl,dd{margin:0;padding:0}
+p,dd{text-wrap:pretty}
+ol{list-style:none}
+a{color:inherit}
+h2{font-size:26px;font-weight:700;line-height:1.35;font-feature-settings:"palt"}
+/* 部の投稿と同じ英語の大見出し。最初の画面の見出し（h1）より小さくする */
+.en{font:400 min(12.6vw,96px)/1.05 Anton,Impact,sans-serif;white-space:nowrap;transform:skewX(-8deg);transform-origin:0 100%}
+.title h2{margin-top:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+
+/* 押す部品 */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:8px 16px;background:var(--white);color:var(--black);font-size:18px;font-weight:700;line-height:1.4;text-decoration:none;touch-action:manipulation;transition:transform .16s var(--out),background-color .2s ease-out}
+.btn svg{flex:none}
+.btn:focus-visible{outline-color:var(--white)}
+.btn:active{transform:scale(.97)}
+.btn.line{background:none;color:inherit;border:2px solid currentColor}
+.link{display:inline-flex;align-items:center;min-height:48px;font-weight:700;text-underline-offset:5px;text-decoration-thickness:1px;touch-action:manipulation}
+.link:active{opacity:.7}
+
+/* 写真の場所。読み込めないときは、最初の画面と同じ青い坂だけを見せる */
+.photo{position:relative;background:linear-gradient(174deg,var(--deep-navy) 46%,var(--team-blue) calc(46% + 1px))}
+.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 写真があるときは、選手に重なる飾りを出さない */
+.photo:has(.pic) .tate{display:none}
+
+/* 1. 最初の画面：写真が全面で切り替わる。縦長の画面では上に写真、下に文字。横長では写真の左に文字を重ねる */
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:max(600px,100svh);overflow:hidden;overflow:clip;background:var(--deep-navy)}
+.slides{position:absolute;z-index:-1;inset:0 0 auto;height:66%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+/* 次の写真は、青い面が斜めに走ったすぐ後ろから出てくる */
+.slide,.shot{position:absolute;inset:0}
+.slide{visibility:hidden;background:var(--team-blue)}
+.slide.was{visibility:visible;z-index:1}
+.slide.on{visibility:visible;z-index:2;animation:wipe .75s cubic-bezier(.6,0,.2,1) both}
+.slide.on .shot{animation:wipe .75s .16s cubic-bezier(.6,0,.2,1) both}
+.shot{overflow:hidden}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--x) var(--y);transform-origin:50% 20%}
+.slide.on img,.slide.was img{animation:near 7s linear both}
+@keyframes wipe{from{clip-path:polygon(-30% 0,0 0,-30% 100%,-30% 100%)}to{clip-path:polygon(-30% 0,130% 0,100% 100%,-30% 100%)}}
+@keyframes near{to{transform:scale(1.08)}}
+/* 進み具合の線と、止めるボタン */
+.hero .ctrl{position:absolute;z-index:1;top:max(4px,env(safe-area-inset-top));left:var(--side);right:var(--side);display:flex;align-items:center;gap:8px}
+.bar{flex:1;min-width:44px;height:44px;padding:0 3px;border:0;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+.bar i{display:block;height:4px;background:rgb(255 255 255/.45)}
+.bar i::after{content:"";display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:0 0}
+.bar[aria-current] i::after{transform:none;animation:fill 5.5s linear}
+.bars{flex:1;display:flex}
+@keyframes fill{from{transform:scaleX(0)}}
+.hold .bar i::after{animation:none}
+.hold .shot img,.away .bar i::after,.away .shot img{animation-play-state:paused!important}
+.ctrl .still-btn{position:relative;top:auto;right:auto;flex:none;background:none}
+.say{position:relative;padding:200px var(--side) max(16px,env(safe-area-inset-bottom))}
+.say::before{content:"";position:absolute;z-index:-1;inset:90px 0 0;background:linear-gradient(0deg,var(--deep-navy) 46%,rgb(9 21 47/.72) calc(100% - 110px),transparent)}
+.slides::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:110px;background:linear-gradient(rgb(9 21 47/.7),transparent)}
+.latin{font:400 min(5.7vw,34px)/1.2 Anton,Impact,sans-serif;white-space:nowrap}
+.hero .latin{transform:skewX(-8deg);transform-origin:0 100%;margin-bottom:8px}
+h1{font-size:min(16.6vw,calc((100vw - 42px)/5.4),104px);font-weight:700;line-height:1.14;letter-spacing:-.02em;font-feature-settings:"palt";transform:skewX(-10deg);transform-origin:0 100%}
+h1 span{display:block}
+/* 開いたとき：「休部から、」のあとに「東北3位へ。」が出る */
+.hero h1 span+span{animation:arrive .7s .75s var(--out) backwards}
+@keyframes arrive{from{opacity:0;transform:translateX(-24px)}}
+/* 3位の続き。最後に、下から上がってくる */
+.hero h1 .next{margin-top:.14em;font-size:.54em;line-height:1.3;animation:step .7s 1.5s var(--out) backwards}
+.info{padding-top:12px}
+@media (min-aspect-ratio:1/1){
+  .slides{height:100%;-webkit-mask:none;mask:none}
+  .shot{right:var(--out-r,-10%)}
+  .hero .latin{font-size:min(2.6vw,34px)}
+  .hero h1{font-size:min(8vw,104px)}
+  .en{font-size:min(7.4vw,96px)}
+  .say{padding-top:96px;padding-bottom:40px}
+  .say::before{inset:0;background:none}
+  .hero::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,var(--deep-navy),rgb(9 21 47/.5) 34%,transparent 70%),linear-gradient(90deg,rgb(9 21 47/.88) calc(var(--side) + 8vw),rgb(9 21 47/.68) calc(var(--side) + 38vw),transparent calc(var(--side) + 54vw))}
+  .hero .ctrl{left:auto;width:320px}
+}
+/* 写真がまだないときは、青い坂にする */
+.hero.no-photo{background:linear-gradient(174deg,var(--team-blue) 60%,var(--deep-navy) calc(60% + 1px))}
+.no-photo::after,.no-photo .say::before{display:none}
+@media (min-aspect-ratio:1/1) and (min-width:1200px){
+  .hero .ctrl{top:auto;bottom:44px}
+}
+.team-name{font-size:24px;font-weight:700;line-height:1.4}
+.meta{line-height:1.7}
+.meta span{display:block}
+.act{display:grid;grid-template-columns:minmax(0,1fr);margin-top:16px;gap:4px}
+.jump{display:flex;flex-wrap:wrap;column-gap:20px}
+
+/* 2. 歩み */
+.climb{background:var(--deep-navy);padding-top:56px;overflow:hidden;overflow:clip}
+.climb .title{padding:0 var(--side)}
+.years{display:none}
+.stage{position:relative;padding-top:24px;overflow:hidden;overflow:clip}
+.hill{position:relative;padding-bottom:48px}
+/* 坂の面。--rise のぶん、左が下がり右が上がる */
+.slope{position:absolute;inset:var(--rise) 0 calc(var(--rise)*-1 - var(--lift)*3);background:var(--team-blue);transform:skewY(-6deg)}
+.slope::before{content:"";position:absolute;right:0;bottom:calc(100% + 6px);width:44vw;height:16px;background:var(--slash)}
+.result{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding:calc(var(--rise)*2 + 16px) var(--side) 0}
+.head{transform:skewY(-6deg);transform-origin:0 0}
+/* 年と日付の数字は、ページで最も大きい見出し（h1）より小さくする */
+.y{font:var(--num);font-size:min(15.6vw,96px);line-height:.9}
+.d{font-size:32px;font-weight:700;line-height:1.4;margin-top:8px;font-feature-settings:"palt"}
+.d span{display:block}
+.with{font-size:18px;font-weight:700}
+.d,.with{transform:skewX(-6deg);transform-origin:0 100%}
+.result:focus-visible{outline-offset:-8px}
+/* JavaScriptが動くときだけ、年のボタンで切り替える */
+/* 順位や試合を見ているあいだも年を選べるように、画面の上に残す */
+.js .years{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;padding:8px var(--side);background:var(--deep-navy)}
+.year{min-height:104px;padding:10px 0;border:2px solid rgb(255 255 255/.6);border-radius:0;background:none;color:inherit;font:700 16px/1.35 "Noto Sans JP","Hiragino Sans",sans-serif;font-feature-settings:"palt";cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s var(--out),background-color .2s ease-out,color .2s ease-out}
+.year b{display:block;font:var(--num);font-size:28px;margin-bottom:6px}
+.year span{display:block}
+.year[aria-selected=true]{background:var(--white);border-color:var(--white);color:var(--black)}
+.year:focus-visible{outline-color:var(--white);outline-offset:3px}
+.year:active{transform:scale(.97)}
+/* はじめて見えたときに1回だけ、2023年から順に上がってくる */
+.wait .year{opacity:0}
+.rise .year{animation:step .5s var(--out) backwards}
+.rise .year:nth-child(2){animation-delay:.16s}
+.rise .year:nth-child(3){animation-delay:.32s}
+.rise .year:nth-child(4){animation-delay:.48s}
+@keyframes step{from{opacity:0;transform:translateY(28px)}}
+/* 年が進むごとに --lift ずつ上がる */
+.climb{--lift:26px}
+.js .stage{padding-bottom:calc((3 - var(--step,0))*var(--lift))}
+.js .hill{transform:translateY(calc((3 - var(--step,0))*var(--lift)));transition:transform .5s var(--out)}
+.js .result:not(.on){display:none}
+
+/* 坂の中：順位の図・順位表・試合 */
+.result h3{font-size:22px;font-weight:700;line-height:1.4}
+.ladder{display:grid;gap:8px;margin:12px 6px 16px 0}
+.rung{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:44px;color:var(--blue-tint)}
+.rung.here{color:var(--white)}
+.rung b{font-size:18px}
+.rung ol{display:flex;gap:4px;padding-left:4px}
+.rung li{flex:0 1 44px;display:grid;place-content:center;height:34px;border:1px solid rgb(255 255 255/.6);font:var(--num);font-size:20px;transform:skewX(-10deg)}
+.rung.here li{height:44px;border:2px solid var(--white);font-size:24px}
+.rung li.us{background:var(--white);color:var(--black)}
+.story span,.note span,.result th span,.opp span{display:inline-block}
+.story{font-size:18px;font-weight:700;line-height:1.7}
+.result table{width:100%;margin:8px 0 12px;border-collapse:collapse;font-feature-settings:"palt","tnum"}
+.result th,.result td{padding:10px 0;border-bottom:1px solid rgb(255 255 255/.5);text-align:center;font-weight:500;line-height:1.4}
+.result thead th{border-bottom:2px solid var(--white);font-weight:700;white-space:nowrap}
+.result th:nth-child(2){width:46%;padding:10px 4px;text-align:left}
+.result tr.us{background:var(--white)}
+.result tr.us>*{border-color:var(--white);color:var(--black);font-weight:700}
+.games ol{margin-top:8px;border-top:2px solid var(--white)}
+.games li{display:grid;grid-template-columns:52px minmax(0,1fr) auto 4.2em;column-gap:8px;align-items:center;min-height:52px;padding:8px 0;border-bottom:1px solid rgb(255 255 255/.5);line-height:1.4}
+.games .date{font:var(--num);font-size:22px}
+.games .opp{font-weight:700}
+.games .score{font:var(--num);font-size:28px;white-space:nowrap}
+.games .wl{padding:3px 0;border:1px solid var(--white);text-align:center;font-weight:700;font-feature-settings:"palt"}
+.games .wl.long{grid-column:3/-1;padding:3px 8px}
+.games .wl span{display:inline-block}
+@media (max-width:350px){.games .wl.long{width:min-content;justify-self:end}}
+.games .wl.win{background:var(--white);color:var(--black)}
+
+
+/* 3. 今のチーム */
+.now .photo{aspect-ratio:3/2}
+/* 飾り：選手紹介の投稿にある縦書き */
+.tate{position:absolute;left:18px;top:50%;font-size:40px;font-style:normal;line-height:1;color:var(--sky);writing-mode:vertical-rl;transform:translateY(-50%)}
+.now-text{padding:40px var(--side) 56px}
+.now-text h2{margin-bottom:14px}
+.joint{margin:0 0 10px;white-space:normal;font-size:min(9.4vw,44px);line-height:1.18}
+.joint span{display:inline-block}
+.joint i{font:700 .8em/1 "Noto Sans JP",sans-serif}
+.now-text p+p:not(.latin){margin-top:12px}
+.now-text .latin+p{margin-top:0!important}
+
+/* 4. 次の試合：日時と会場を読みやすくするため、ここだけ白地 */
+.match{position:relative;isolation:isolate;overflow:hidden;overflow:clip;background:var(--white);color:var(--black);color-scheme:light;padding:56px var(--side) calc(60px + var(--rise)*2.6)}
+.match .hexes{position:absolute;z-index:-1;top:0;right:0;width:172px;fill:var(--team-blue)}
+.hexes .b{fill:var(--sky)}
+.hexes .c{fill:var(--deep-navy)}
+/* 飾り：試合結果の投稿にある、重なった斜めの面 */
+.match::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:calc(var(--rise)*-1);height:calc(var(--rise)*3 + 10px);background:var(--sky);transform:skewY(-8deg)}
+.check{display:none;margin:16px 0 32px}
+.js .check:not([hidden]){display:block}
+.check p{line-height:1.5}
+#check-h{font-weight:700}
+#check-now{margin-top:8px;font-weight:700}
+.check-btns{display:grid;grid-template-columns:4fr 4fr 5fr;margin-top:6px;border:1px solid var(--rule-strong)}
+.check button{min-height:44px;padding:4px 0;border:0;border-radius:0;background:none;color:inherit;font:700 16px/1.3 "Noto Sans JP","Hiragino Sans",sans-serif;font-feature-settings:"palt";cursor:pointer;touch-action:manipulation}
+.check button[aria-pressed=true]{background:var(--deep-navy);color:var(--white)}
+.check button:focus-visible{outline-color:var(--team-blue);outline-offset:2px}
+.match .btn{background:var(--team-blue);color:var(--white)}
+.match .btn:focus-visible{outline-color:var(--black)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 42%;column-gap:12px;grid-template-areas:"when poster" "foe foe" "how how"}
+.date-time{grid-area:when}
+.foe{grid-area:foe}
+.how{grid-area:how}
+.poster{grid-area:poster;align-self:start;touch-action:manipulation;transition:transform .16s var(--out)}
+.poster img{display:block;width:100%;height:auto;background:var(--photo);color:var(--white)}
+.poster:active{transform:scale(.98)}
+.tags{display:flex;gap:8px;margin-bottom:12px}
+.tag{display:inline-block;padding:2px 12px;background:var(--deep-navy);color:var(--white);font-weight:700}
+.tag.home{background:var(--team-blue)}
+.when{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;font-weight:700;font-size:24px;line-height:1.2}
+.when b{font:var(--num);font-size:min(15.6vw,96px);line-height:.9;letter-spacing:-.01em}
+.kick{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:10px;font:var(--num);font-size:28px}
+.kick b{font-size:min(15.6vw,96px)}
+.vs{margin-top:20px;font-size:30px;font-weight:700;line-height:1.35;font-feature-settings:"palt"}
+.facts{margin:20px 0 24px;border-top:2px solid var(--black)}
+.facts div{display:grid;grid-template-columns:88px minmax(0,1fr);padding:12px 0;border-bottom:1px solid var(--rule)}
+.facts dt{font-weight:700}
+.facts dd span{display:block}
+.facts dd b{display:inline-block;font-weight:inherit}
+.unknown{margin:-8px 0 24px}
+.off h3{font-size:24px;line-height:1.45;font-weight:700;font-feature-settings:"palt"}
+.off h3 span{display:inline-block}
+.off p{margin:8px 0 20px}
+.match .en{color:var(--team-blue)}
+.match .recap .en{color:inherit}
+/* 押すと開く。右の印は、閉じているとき「＋」、開いているとき「−」 */
+.results{margin-top:48px}
+.results summary{position:relative;padding:16px 60px 16px 0;border-block:2px solid var(--black);list-style:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.results summary::-webkit-details-marker{display:none}
+.results summary::before,.results summary::after{content:"";position:absolute;right:12px;top:50%;width:24px;height:4px;margin-top:-2px;background:var(--team-blue);transition:transform .25s var(--out)}
+.results:not([open]) summary::after{transform:rotate(90deg)}
+.results summary:focus-visible{outline-color:var(--team-blue)}
+.results .en{display:block}
+.results h3{font-size:24px;line-height:1.4;font-weight:700}
+.results h4{margin-top:28px;padding-bottom:8px;border-bottom:2px solid var(--black);font-size:18px;line-height:1.5;font-weight:700}
+.results li{display:grid;grid-template-columns:68px minmax(0,1fr) auto;column-gap:8px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.results .moment{grid-column:1/-1;display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;margin-bottom:12px;background:var(--photo)}
+.results .date{font:var(--num);font-size:30px}
+.results .opp{font-size:18px;font-weight:700;line-height:1.4}
+.results .score{font:var(--num);font-size:38px;white-space:nowrap}
+.results .score.none{font:700 16px/1.4 "Noto Sans JP","Hiragino Sans",sans-serif}
+.results .st,.results .wl{font-weight:700}
+.results .wl{text-align:right}
+.results .more{align-self:start;line-height:1.6}
+.results .more b{display:inline-block;font-weight:inherit}
+.results .st,.results .wl{align-self:start}
+.results .more.wide{grid-column:2/-1}
+
+/* 画像が流れ続ける欄：2か所で、向きと見せ方を変えている */
+.wall{overflow:hidden}
+.flow{display:flex;flex-direction:column;animation:flow calc(var(--dur,46s) + var(--n)*7s) linear infinite}
+.wall.still .flow,.wall.away .flow{animation-play-state:paused}
+@keyframes flow{to{transform:translateY(-50%)}}
+.flow img{display:block;flex:none;width:100%;height:auto;margin-bottom:10px}
+.over{position:relative}
+/* 動きを止めるボタン：写真の右上に小さく置き、フォローのボタンより目立たせない */
+.still-btn{position:absolute;z-index:1;top:12px;right:var(--side);width:44px;height:44px;padding:0;border:0;border-radius:0;background:rgb(9 21 47/.62);color:var(--white);cursor:pointer;touch-action:manipulation}
+.still-btn::before{content:"";position:absolute;inset:0;margin:auto;width:14px;height:16px;background:linear-gradient(90deg,currentColor 5px,transparent 5px 9px,currentColor 9px)}
+.still-btn.paused::before{background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.still-btn:focus-visible{outline-color:var(--white);outline-offset:-4px}
+
+/* 選手紹介の入口：選手が縦の帯に並び、1人ずつ開く */
+.squad{position:relative;overflow:hidden;overflow:clip;background:var(--black)}
+.squad .title{padding:8px var(--side) 20px}
+.slats{container-type:inline-size;overflow:hidden;overflow:clip}
+/* 帯の幅は、閉じているとき --shut、開いているとき --open。画面に入りきらないときは、開いた人がまん中に来るように列を動かす */
+.slats ol{--shut:42px;--open:min(60vw,250px);--gap:4px;--tall:380px;--over:16px;
+  display:flex;gap:var(--gap);height:var(--tall);margin:0 calc(var(--over)*-1);
+  transform:translateX(clamp(min(0px,100cqw - var(--open) - (var(--n) - 1)*(var(--shut) + var(--gap))),50cqw - var(--open)/2 - var(--i)*(var(--shut) + var(--gap)),0px));transition:transform .8s var(--out)}
+.slats li{position:relative;flex:1 0 var(--shut);overflow:hidden;background:linear-gradient(170deg,var(--deep-navy) 8%,var(--team-blue) 78%,var(--sky) 120%);transform:skewX(-4deg);transition:flex .8s var(--out)}
+.slats li.on{flex:0 0 var(--open)}
+/* 両端の帯は、傾けたときに画面の端が欠けないよう、画面の外まで伸ばしておく */
+.slats li:first-child,.slats li:last-child{flex-basis:calc(var(--shut) + var(--over))}
+.slats li.on:first-child,.slats li.on:last-child{flex-basis:calc(var(--open) + var(--over))}
+.slats li:first-child a{left:var(--over)}
+.slats li:last-child a{right:var(--over)}
+.slats li:first-child .who{padding-left:32px}
+.slats li:last-child .who{width:calc(var(--open) + var(--over))}
+.slats li:last-child .no{right:14px}
+.slats a{position:absolute;inset:0;color:var(--white);text-decoration:none;touch-action:manipulation}
+.slats a:focus-visible{outline-offset:-6px}
+.slats img{position:absolute;left:50%;bottom:0;width:calc(var(--tall)*.92);height:auto;max-width:none;transform:translateX(-50%) skewX(4deg);filter:brightness(.5);transition:filter .5s ease-out}
+.on img{filter:none}
+.slats .no{position:absolute;top:14px;left:0;right:0;text-align:center;font:400 30px/1 Anton,Impact,sans-serif}
+.slats .who{position:absolute;left:0;bottom:0;width:var(--open);padding:44px 18px 14px;background:linear-gradient(0deg,rgb(0 0 0/.9),rgb(0 0 0/.74) 62%,transparent);white-space:nowrap;line-height:1.5;opacity:0;transition:opacity .2s}
+.slats .on .who{opacity:1;transition:opacity .4s .3s}
+.slats b{display:block;font-size:22px;line-height:1.4}
+.squad .still-btn{background:none}
+.squad .over{padding:20px var(--side) 56px}
+
+/* HIGHLIGHTS：今季の投稿が奥へ流れていく。上に青い幕を重ね、文字はその上に置く */
+.recap{--text:calc(var(--rise)*2 + 270px);position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;overflow:clip;margin:24px calc(var(--side)*-1) 0;padding:0 var(--side) calc(var(--rise)*2 + 28px);min-height:600px;background:var(--team-blue);color:var(--white);clip-path:polygon(0 calc(var(--rise)*2),100% 0,100% calc(100% - var(--rise)*2),0 100%)}
+.recap .wall{position:absolute;z-index:-1;inset:0;perspective:700px;perspective-origin:50% 0}
+.recap .cols{--cols:3;position:absolute;left:-45%;right:-45%;bottom:-40px;height:1100px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:14px;transform:rotateX(38deg);transform-origin:50% 100%}
+.recap .col{overflow:hidden}
+.recap .col:nth-child(n+4){display:none}
+.recap .flow{--dur:90s}
+.recap .flow img{margin-bottom:14px}
+.recap h3{font-size:min(6vw,24px)}
+.recap .en{margin:0 0 6px}
+.recap .still-btn{top:calc(var(--rise)*.5 + 14px)}
+.match .recap .btn{background:var(--white);color:var(--black)}
+.match .recap .btn:focus-visible{outline-color:var(--white)}
+
+/* 5. 会場に行けない人へ：最初の画面と同じ坂で、もう一度押し上げる。上だけに投稿の画像が流れ、下は青い面になる。列は坂と同じ角度に傾け、となりとは逆の向きに動く */
+.ask{position:relative;isolation:isolate;padding:200px var(--side) 56px;background:var(--blue-dark)}
+.ask .wall{position:absolute;z-index:-1;inset:calc(var(--rise)*-2) 0 auto;height:620px;-webkit-mask:linear-gradient(#000 70%,transparent 99%);mask:linear-gradient(#000 70%,transparent 99%);background:var(--team-blue);clip-path:polygon(0 calc(var(--rise)*2),100% 0,100% 100%,0 100%)}
+.ask .cols{--cols:2;position:absolute;inset:-14% -9%;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;transform:rotate(-6deg)}
+.ask .col{overflow:hidden}
+.ask .col:nth-child(n+3){display:none}
+.ask .col:nth-child(even) .flow{animation-direction:reverse}
+/* 文字を読めるようにする幕。上は薄く、文字のある高さ（--text）まで濃くする */
+.ask .wall::after,.recap .wall::after{content:"";position:absolute;inset:0}
+.ask .wall::after{background:linear-gradient(180deg,rgb(44 91 192/.28) 60px,rgb(31 70 151/.88) calc(var(--rise)*2 + 180px),rgb(31 70 151/.94) 430px,var(--blue-dark))}
+.recap .wall::after{background:linear-gradient(0deg,var(--blue-dark) 0,rgb(31 70 151/.93) 110px,rgb(31 70 151/.86) var(--text),rgb(44 91 192/.28) calc(var(--text) + 130px))}
+.ask h2{font-size:min(9.2vw,60px);line-height:1.3}
+.ask h2 span{display:block}
+/* 手順より先に目に入るように、手順のどの文字よりも大きくする */
+.why{margin-top:18px;font-size:clamp(19px,5.3vw,21px);font-weight:700;line-height:1.75;word-break:auto-phrase}
+.why span{display:block}
+.steps{margin-top:32px}
+.steps li{padding:18px 0 28px;border-top:2px solid var(--white)}
+.steps h3{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:18px;line-height:1.4}
+.steps h3 b{font:var(--num);font-size:40px;line-height:.9}
+.steps h3 span span{display:inline-block}
+.target{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:18px;font-size:18px;font-weight:700;line-height:1.5;text-underline-offset:5px;text-decoration-thickness:1px;touch-action:manipulation;transition:transform .16s var(--out)}
+.target span,.word span{word-break:auto-phrase;text-wrap:balance}
+.target img{display:block;width:100%;height:auto;background:var(--photo)}
+.target:not(:has(img)){grid-template-columns:1fr;min-height:48px}
+.target:active{transform:scale(.98)}
+.words{display:grid;gap:10px;margin-top:10px}
+.word{position:relative;min-height:52px;padding:8px 48px 8px 14px;border:2px solid var(--white);border-radius:0;background:none;color:inherit;font:700 16px/1.5 "Noto Sans JP","Hiragino Sans",sans-serif;font-feature-settings:"palt";text-align:left;cursor:pointer;touch-action:manipulation;transition:transform .16s var(--out),background-color .2s ease-out,color .2s ease-out}
+.word:active{transform:scale(.97)}
+/* 右の印：押す前は「重なった紙」、コピーできたら「チェック」 */
+.word::before,.word::after{content:"";position:absolute;top:50%;right:16px;width:13px;height:15px;border:2px solid currentColor;transform:translateY(-35%)}
+.word::before{right:21px;transform:translateY(-65%);clip-path:polygon(0 0,100% 0,100% 3px,3px 3px,3px 100%,0 100%)}
+.word.done{background:var(--white);color:var(--black)}
+.word.done::before{display:none}
+.word.done::after{width:9px;height:17px;border-width:0 3px 3px 0;transform:translateY(-62%) rotate(42deg)}
+.copied{min-height:1.8em;margin-top:8px;font-weight:700}
+.steps .btn+p{margin-top:10px}
+.steps .btn+p span{display:inline-block}
+.lead{margin:8px 0 14px}
+
+/* 画像が1枚もないときは、色だけの背景にして高さも詰める */
+.plain.plain{min-height:0}
+.ask.plain{padding-top:64px}
+.recap.plain{padding-top:calc(var(--rise)*2 + 28px)}
+
+/* 6. 見学・協賛の相談 */
+.contact{background:var(--deep-navy)}
+.contact-text{padding:48px var(--side) 56px}
+.face{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 60%;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rise)*2),0 100%)}
+.contact h2{margin-bottom:12px}
+.mails{display:grid;gap:12px;margin:24px 0}
+.addr span{display:block;font-weight:700}
+.addr a{display:inline-flex;align-items:center;min-height:48px;overflow-wrap:anywhere;font-size:18px;font-weight:700;text-underline-offset:5px;text-decoration-thickness:1px}
+.addr{margin-bottom:12px}
+
+/* 7. フッター */
+footer .link{margin-top:8px}
+footer{padding:32px var(--side) max(40px,env(safe-area-inset-bottom))}
+footer span,.reply span{display:inline-block}
+
+@media (hover:hover){
+  .btn:hover{background:var(--blue-tint)}
+  .match .btn:hover{background:var(--blue-dark)}
+  .match .recap .btn:hover{background:var(--blue-tint)}
+  .word:not(.done):hover,.btn.line:hover,.year:not([aria-selected=true]):hover{background:rgb(255 255 255/.14)}
+  .check button:not([aria-pressed=true]):hover{background:var(--gray-tint)}
+  .results summary:hover{background:var(--gray-tint)}
+  .link:hover,.target:hover,.addr a:hover{text-decoration-thickness:3px}
+}
+@media (min-width:760px){
+  :root{--side:max(8vw,calc((100vw - 1120px)/2))}
+  h2{font-size:30px}
+  .act{grid-template-columns:320px auto;align-items:center;gap:28px}
+  .js .years{grid-template-columns:repeat(4,150px)}
+  .d span{display:inline-block;margin-right:.5em}
+  .d{font-size:44px}
+  .slope::before{height:32px}
+  .climb{--lift:36px}
+  .stage{padding-top:44px}
+  .hill{padding-bottom:72px}
+  .result{gap:36px 48px}
+  .full{grid-template-columns:1fr 1fr;grid-template-areas:"head table" "place games";padding-top:calc(var(--rise) + 40px)}
+  .full .head{grid-area:head;margin-top:var(--rise)}
+  .place{grid-area:place}
+  .table{grid-area:table}
+  .games{grid-area:games}
+  .tate{left:28px;font-size:76px}
+  .match .hexes{width:min(30vw,380px)}
+  .squad .title{padding-top:56px;padding-bottom:28px}
+  .squad .still-btn{top:80px}
+  .slats ol{--tall:clamp(440px,38vw,560px);--open:clamp(300px,30vw,440px);--over:24px}
+  .slats .no{top:20px;font-size:38px}
+  .slats .who{padding:56px 28px 20px}
+  .slats li:first-child .who{padding-left:44px}
+  .slats b{font-size:28px}
+  .squad .over{padding-top:28px}
+  .squad .over{display:flex;align-items:center;gap:12px;padding-bottom:64px}
+  .recap{--text:calc(var(--rise)*2 + 310px);min-height:clamp(700px,62vw,900px)}
+  .recap .cols{--cols:4;height:1700px}
+  .recap .col:nth-child(4){display:block}
+  .recap .wall{perspective:1100px}
+  .ask{padding-top:260px;padding-bottom:80px}
+  .ask .wall{height:760px}
+  .why{max-width:32em;font-size:24px}
+  /* 左に一言、右に投稿とボタン */
+  .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+  .steps h3{font-size:20px}
+  .ask h2{font-size:min(5vw,60px)}
+  .ask .cols{--cols:4;gap:16px;inset:-22% -5%}
+  .ask .flow img{margin-bottom:16px}
+  .ask .col:nth-child(-n+4){display:block}
+
+  .now{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  .now .photo{aspect-ratio:auto;min-height:480px}
+  .contact:has(.face){display:grid;grid-template-columns:1fr 1fr}
+  .contact:has(.face) .contact-text{padding-right:4vw}
+  .face{order:1;height:100%;min-height:520px;aspect-ratio:auto;object-position:50% 60%;clip-path:polygon(calc(var(--rise)*1.2) 0,100% 0,100% 100%,0 100%)}
+  .now-text{padding:72px var(--side) 72px 6vw}
+  .joint{font-size:min(4.2vw,56px)}
+  .match{padding-top:80px}
+  .check{max-width:420px}
+  /* 右端では水色の面が高く上がるので、ボタンに重ならないだけ空ける */
+  .match{padding-bottom:calc(72px + var(--rise)*3.6)}
+  .game{grid-template-columns:minmax(0,1fr) 300px;column-gap:48px;grid-template-areas:"when poster" "foe poster" "how how";grid-template-rows:auto 1fr;row-gap:0}
+  .recap h3{font-size:28px}
+  .match .btn,.ask .btn,.squad .btn{width:360px;max-width:100%}
+  .lead,.contact-text>p{max-width:40em}
+  .mails{grid-template-columns:1fr 1fr;max-width:640px}
+}
+/* 広い画面：坂に沿って、左から右へ一段ずつ上がるように並べる */
+@media (min-width:1100px){
+  .full{grid-template-columns:1fr 1fr 1.15fr;grid-template-rows:auto 1fr;grid-template-areas:"head table games" "place table games";padding-top:calc(var(--rise)*.75 + 36px)}
+  .full .head{margin-top:calc(var(--rise)*1.1)}
+  .full .table{margin-top:calc(var(--rise)*.55)}
+  .target{grid-template-columns:220px minmax(0,1fr)}
+  /* 広い画面では、文字のある左を濃くする */
+  .recap .wall::after{background:linear-gradient(90deg,rgb(31 70 151/.9) 0,rgb(31 70 151/.9) calc(var(--side) + 430px),rgb(36 76 162/.1) calc(var(--side) + 700px))}
+  .recap .cols{--cols:6}
+  .recap .col:nth-child(n+5){display:block}
+  .ask .cols{--cols:5}
+  .ask .col:nth-child(5){display:block}
+  .game{grid-template-columns:300px 316px minmax(0,1fr);grid-template-areas:"poster when how" "poster foe how"}
+  .game .facts{margin-top:0}
+  .how .btn{width:100%}
+  .groups{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;align-items:start}
+  .groups>div:first-child{grid-row:span 3}
+  .d{font-size:38px}
+  .d span{display:block;margin:0;white-space:nowrap}
+  /* 飾り：試合結果の投稿の、右下に重なる斜めの面 */
+  .hill::before,.hill::after{content:"";position:absolute;z-index:1;right:0;bottom:0;width:52%;height:130px;background:var(--sky);opacity:.45;clip-path:polygon(0 100%,100% 0,100% 100%)}
+  .hill::after{width:30%;height:170px;background:var(--blue-dark);opacity:.7}
+}
+/* 告知の画像がないときは、そのぶんの列を作らない */
+.game:not(:has(.poster)){grid-template-columns:minmax(0,1fr);grid-template-areas:"when" "foe" "how"}
+@media (min-width:760px){
+  .game:not(:has(.poster)){grid-template-columns:1fr 1fr;grid-template-areas:"when how" "foe how"}
+  .game:not(:has(.poster)) .facts{margin-top:0}
+}
+/* 横長の画面では h1 が小さくなるので、大きな数字もそれより小さくする */
+@media (min-aspect-ratio:1/1){
+  .y,.when b,.kick b{font-size:min(7.4vw,96px)}
+}
+/* 背の低いスマホ：写真だけの部分を減らして、1画面に収める */
+@media (max-aspect-ratio:1/1) and (max-height:700px){
+  .say{padding-top:160px}
+  .say::before{inset:44px 0 0}
+}
+/* 背の低いパソコン：上下の余白を詰めて、フォローのボタンまで1画面に入れる */
+@media (min-aspect-ratio:1/1) and (max-height:700px){
+  .say{padding-top:32px;padding-bottom:24px}
+}
+@media (min-aspect-ratio:1/1) and (min-width:1200px) and (max-height:700px){
+  .hero .ctrl{bottom:28px}
+}
+/* スマホの横向き：見出しを1行にして、フォローのボタンまで1画面に入れる */
+@media (orientation:landscape) and (max-height:500px){
+  .hero{min-height:100svh}
+  .say{padding-top:56px;padding-bottom:12px}
+  .hero .latin{font-size:20px;margin-bottom:4px}
+  .hero::after{background:linear-gradient(0deg,var(--deep-navy) 36%,rgb(9 21 47/.8) 66%,transparent 96%)}
+  h1,.hero h1{font-size:min(8vw,64px)}
+  .hero h1 .next{display:block;margin:-.1em 0 0;font-size:.5em;line-height:1.25}
+  .en{font-size:min(7.4vw,60px)}
+  h1 span{display:inline-block}
+  .info{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start;padding-top:8px}
+  .meta{grid-row:2}
+  .js .years{position:static}
+  .slats ol{--tall:270px;--open:240px}
+  .slats .no{top:10px;font-size:28px}
+  .slats img{width:calc(var(--tall)*.84)}
+  .act{grid-column:2;grid-row:1/3;grid-template-columns:minmax(0,1fr);gap:0;margin:0}
+  .y,.when b,.kick b,.ask h2{font-size:min(7.4vw,60px)}
+}
+/* ハイコントラスト表示：選んでいるものを、端末の「選択中」の色で示す */
+@media (forced-colors:active){
+  .bar i,.still-btn::before{forced-color-adjust:none}
+  .year[aria-selected=true],.check button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+  .wall:not(.move) .flow{animation-play-state:paused}
+  .slide.on,.slide.on .shot,.shot img,.hero h1 span+span{animation:none!important}
+  .btn:active,.year:active,.word:active,.target:active{transform:none}
+}

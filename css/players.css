@@ -1,0 +1,86 @@
+/* 選手紹介のページだけで使う。色や共通の部品は style.css */
+:root{
+  --card:linear-gradient(100deg,var(--deep-navy) 8%,#17377F 46%,var(--team-blue) 72%,var(--sky) 118%);
+  /* 右へ行くほど濃くなる、細かい点 */
+  --dots:radial-gradient(circle,rgb(255 255 255/.34) 1px,transparent 1.4px);
+}
+.players{padding:max(12px,env(safe-area-inset-top)) var(--side) 72px}
+.back{text-decoration:none}
+.lineup{display:block;width:calc(100% + var(--side)*2);max-width:none;height:auto;aspect-ratio:2/1;max-height:440px;margin:8px calc(var(--side)*-1) 0;object-fit:cover;object-position:50% 72%;background:var(--photo);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--rise)),0 100%)}
+.players .title{margin:20px 0 28px}
+.players h1{margin-top:6px;font-size:26px;line-height:1.35;letter-spacing:0;transform:none}
+
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.card{position:relative;isolation:isolate;display:block;height:232px;padding:16px;overflow:hidden;background:var(--card);color:var(--white);text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .16s var(--out)}
+.card::before,.shot::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--dots) 0 0/6px 6px;-webkit-mask:linear-gradient(100deg,transparent 40%,#000);mask:linear-gradient(100deg,transparent 40%,#000)}
+.card:active{transform:scale(.98)}
+.card:focus-visible{outline-color:var(--white);outline-offset:3px}
+.card img{position:absolute;z-index:-1;right:-28px;bottom:0;width:auto;height:97%;transform-origin:50% 100%;transition:transform .35s var(--out)}
+.card .name{display:block;font-size:26px;font-weight:700;line-height:1.3;font-feature-settings:"palt"}
+.card .roman{display:block;font:var(--num);font-size:20px;letter-spacing:.01em}
+.card .pos{display:block;margin-top:8px;font-weight:700;line-height:1.4}
+.card .school{display:block;margin-top:2px;line-height:1.4}
+.card .no{position:absolute;left:16px;bottom:14px;font:var(--num);font-size:68px;line-height:.8;letter-spacing:-.02em}
+.cap{display:inline-block;padding:0 8px;background:var(--white);color:var(--black);font-weight:700;line-height:1.6}
+.card .cap{margin:4px 0;line-height:1.5}
+.players .follow{margin-top:28px}
+@media (max-width:350px){.card img{right:-54px}}
+
+/* 1人の紹介：画面いっぱいに開く */
+.player{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;overflow-y:auto;overscroll-behavior:contain;background:var(--black);color:var(--white);opacity:0;transition:opacity .2s ease-out,overlay .2s allow-discrete,display .2s allow-discrete}
+.player[open]{opacity:1}
+@starting-style{.player[open]{opacity:0}}
+.player::backdrop{background:var(--black)}
+html:has(.player[open]){overflow:hidden}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:max(8px,env(safe-area-inset-top)) var(--side) 8px;background:var(--black)}
+.bar button{min-width:68px;min-height:48px;padding:0;border:2px solid var(--white);border-radius:0;background:none;color:inherit;font:700 18px/1 "Noto Sans JP","Hiragino Sans",sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .16s var(--out)}
+.bar .close{margin-right:auto;border:0;text-align:left}
+.bar button:active{transform:scale(.97)}
+.shot{position:relative;isolation:isolate;overflow:hidden;height:min(92vw,46dvh);min-height:240px;background:var(--card)}
+.shot img{position:absolute;left:50%;bottom:0;width:auto;height:96%;transform:translateX(-50%)}
+/* 後ろの大きな背番号 */
+.shot b{position:absolute;z-index:-1;right:4vw;top:50%;font:var(--num);font-size:min(74vw,40dvh);line-height:.8;letter-spacing:-.03em;color:var(--deep-navy);opacity:.55;transform:translateY(-50%)}
+.bio{padding:20px var(--side) 48px}
+.bio .roman{font:400 min(10.4vw,64px)/1.1 Anton,Impact,sans-serif;text-transform:uppercase;white-space:nowrap;transform:skewX(-8deg);transform-origin:0 100%}
+.bio h2{margin-top:6px;font-size:26px}
+.bio .kana{line-height:1.5}
+.role{margin-top:16px;padding-top:16px;border-top:2px solid var(--white)}
+.role p:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:20px;font-weight:700;line-height:1.4}
+.role .no{font:var(--num);font-size:44px;line-height:.9}
+.stats{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;margin-top:16px}
+.stats div{padding:12px 0;border-top:1px solid rgb(255 255 255/.5)}
+.stats dt{line-height:1.4}
+.stats dd{margin-top:2px;font-size:22px;font-weight:700;line-height:1.4;font-feature-settings:"palt"}
+.stats dd b{margin-right:3px;font:var(--num);font-size:38px;line-height:1}
+
+@media (hover:hover){
+  .card:hover img{transform:scale(1.05)}
+  .back:hover{text-decoration:underline}
+  .bar button:hover{background:rgb(255 255 255/.14)}
+}
+@media (min-width:760px){
+  .players h1{font-size:30px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .card{height:264px;padding:20px}
+  .players .follow{width:360px}
+  .card img{right:-8px}
+  .card .name{font-size:30px}
+  .card .no{left:20px;bottom:20px;font-size:84px}
+}
+/* 1人の紹介を左右に分ける。右の写真は、左を送っても画面に残す */
+@media (min-width:1000px),(min-width:640px) and (orientation:landscape){
+  #player-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .shot{position:sticky;top:64px;align-self:start;grid-column:2;grid-row:1;min-height:0;height:calc(100dvh - 64px)}
+  .shot img{height:auto;width:min(100%,calc((100dvh - 90px)*1.1))}
+  .shot b{right:3vw;top:34%;font-size:min(36vw,60dvh)}
+  .bio{align-self:center;padding:32px 4vw 48px var(--side)}
+  .bio .roman{font-size:min(5.2vw,72px)}
+  .bio h2{font-size:34px}
+}
+@media (min-width:760px) and (max-width:900px){.card img{right:-56px}}
+@media (orientation:landscape) and (max-height:500px){
+  .bio{align-self:start;padding-top:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card:active,.card:hover img,.bar button:active{transform:none}
+}
